@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PromptCraft // Design Core</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #fafafa; color: #111; max-width: 600px; margin: 80px auto; padding: 20px; }
+        h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+        input { width: 100%; padding: 12px; margin: 12px 0; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
+        button { background: #000; color: #fff; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-size: 16px; width: 100%; }
+        button:hover { background: #222; }
+        .prompt-card { background: #fff; border: 1px solid #eaeaea; padding: 16px; margin: 12px 0; border-radius: 6px; position: relative; }
+        .copy-btn { position: absolute; right: 12px; top: 12px; background: #eee; border: none; padding: 4px 8px; border-radius: 4px; font-size: 12px; cursor: pointer; }
+        #loading { display: none; color: #666; margin-top: 12px; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <h1>Automated Design Prompt Engine</h1>
+    <p>Enter a core business concept to generate 5 optimized architectural design prompts.</p>
+    
+    <input type="text" id="conceptInput" placeholder="e.g., Artisan Coffee Shop, Cyberpunk Sneaker Brand">
+    <button onclick="generatePrompts()">Generate Blueprints</button>
+
+    <div id="loading">Consulting design engine matrix...</div>
+    <div id="resultsLayout"></div>
+
+    <script>
+        async function generatePrompts() {
+            const concept = document.getElementById('conceptInput').value;
+            const loading = document.getElementById('loading');
+            const resultsLayout = document.getElementById('resultsLayout');
+            
+            if (!concept) return alert('Please input a concept first.');
+            
+            loading.style.display = 'block';
+            resultsLayout.innerHTML = '';
+
+            try {
+                // Points directly to our relative serverless cloud function endpoint
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ concept: concept })
+                });
+                
+                const prompts = await response.json();
+                loading.style.display = 'none';
+
+                prompts.forEach((promptText) => {
+                    const card = document.createElement('div');
+                    card.className = 'prompt-card';
+                    card.innerHTML = `
+                        <p>${promptText}</p>
+                        <button class="copy-btn" onclick="navigator.clipboard.writeText('${promptText.replace(/'/g, "\\'")}'); alert('Copied to clipboard!');">Copy</button>
+                    `;
+                    resultsLayout.appendChild(card);
+                });
+            } catch (err) {
+                loading.style.display = 'none';
+                alert('Execution error connecting to serverless core backend.');
+                console.error(err);
+            }
+        }
+    </script>
+</body>
+</html>
